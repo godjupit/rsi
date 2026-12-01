@@ -1,0 +1,38 @@
+run:
+  output_dir: ../../runs/hotpotqa-flash-low
+  seed: 42
+benchmark:
+  name: hotpotqa
+  split: auto
+  seed: 42
+  dataset:
+    source: RUC-NLPIR/FlashRSI
+    revision: 5976205472dde244a54652715aec9b3bcc721fc7
+    config: hotpotqa
+agent:
+  name: miniagent
+  llm:
+    model_name: DeepSeek-V4.1-Flash
+    base_url: https://token.matpool.com/v1
+    max_tokens: 32768
+    reasoning_effort: low
+    max_retries: 1
+  source_dir: .cache/hotpotqa-flash/official-seed
+  timeout: 600
+  max_turns: 10
+algorithm:
+  name: meta_harness
+  worker:
+    type: agent
+    llm:
+      model_name: DeepSeek-V4.1-Flash
+      base_url: https://token.matpool.com/v1
+      max_tokens: 65536
+      reasoning_effort: high
+      max_retries: 1
+    name: miniagent
+    timeout: 1200
+    max_turns: 100
+  max_steps: 10
+  num_reflections: 2
+  max_evidence_chars: 30000

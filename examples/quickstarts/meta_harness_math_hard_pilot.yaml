@@ -1,0 +1,29 @@
+# Run from the repository root. The fixed JSONL files are provided locally.
+run:
+  output_dir: ../../runs/math-hard-pilot
+benchmark:
+  name: math
+  split: auto
+  seed: 42
+  data_path:
+    dev: .cache/math-hard/pilot-dev.jsonl
+    test: .cache/math-hard/pilot-test.jsonl
+agent:
+  name: miniagent
+  max_turns: 8
+  timeout: 600
+  container_image: ca-rsi-runtime:local
+  llm:
+    model_name: DeepSeek-V4.1-Flash
+    base_url: https://token.matpool.com/v1
+algorithm:
+  name: meta_harness
+  max_steps: 1
+  worker:
+    type: agent
+    name: miniagent
+    max_turns: 60
+    timeout: 600
+    llm:
+      model_name: DeepSeek-V4.1-Flash
+      base_url: https://token.matpool.com/v1

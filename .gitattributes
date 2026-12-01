@@ -1,0 +1,6 @@
+# Native provenance hashes require byte-identical source on every checkout.
+flashrsi/agents/codex/runtime/** -text
+flashrsi/agents/codex/_bridge/** -text
+flashrsi/benchmarks/**/_official/** -text
+# Preserve the archived initial harness bytes across checkout platforms.
+exports/initial-harnesses/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
