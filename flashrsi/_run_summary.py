@@ -285,10 +285,10 @@ def _write_run_summary(root, *, result=None, emit=True):
     return summary
 
 
-def _finish_summary(root):
+def _finish_summary(root, *, emit=True):
     """Reporting must not mask the original outcome or trigger model retries."""
     try:
-        return _write_run_summary(root)
+        return _write_run_summary(root, emit=emit)
     except Exception as error:
         logging.getLogger(__name__).warning(
             "End summary unavailable (%s); raw evidence retained", type(error).__name__

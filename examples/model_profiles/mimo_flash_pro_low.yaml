@@ -1,0 +1,11 @@
+# Role overrides for load_config(base_experiment, overrides=...).
+# The launcher supplies the private MiMo endpoint and credentials at runtime.
+agent:
+  llm:
+    model_name: mimo-v2.6-flash
+    reasoning_effort: low
+algorithm:
+  worker:
+    llm:
+      model_name: mimo-v2.6-pro
+      reasoning_effort: low

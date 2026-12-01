@@ -83,6 +83,7 @@ class GenericLauncherTests(unittest.TestCase):
                             "arbor",
                             "adas",
                             "darwinx",
+                            "dgm",
                             "evo_harness",
                             "meta_harness",
                             "modular_rsi",

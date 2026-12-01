@@ -22,6 +22,7 @@ from flashrsi.benchmarks.searchqa import SearchQA
 from flashrsi.benchmarks.spreadsheetbench import SpreadsheetBench
 from flashrsi.benchmarks.spreadsheetbench2 import SpreadsheetBench2
 from flashrsi.benchmarks.supergpqa import SuperGPQA
+from flashrsi.benchmarks.gpqa import GPQA
 from flashrsi.benchmarks.swe_bench import SWEBench
 from flashrsi.benchmarks.swe_bench_pro import SWEBenchPro
 from flashrsi.benchmarks.tau2 import Tau2Benchmark
@@ -40,6 +41,7 @@ __all__ = [
     "AIME",
     "BBEH",
     "SuperGPQA",
+    "GPQA",
     "TwoWikiMultiHopQA",
     "TravelPlanner",
     "GISA",

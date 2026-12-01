@@ -52,6 +52,7 @@ def _supplied_context(benchmark):
         "aime",
         "bbeh",
         "supergpqa",
+        "gpqa",
     } or (
         benchmark.name == "hotpotqa" and benchmark.get("mode", "context") == "context"
     )

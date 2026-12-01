@@ -26,6 +26,7 @@ from flashrsi.algorithms import (
     ACE,
     ADAS,
     AHE,
+    DGM,
     GEPA,
     OPRO,
     RRSI,
@@ -61,6 +62,7 @@ from flashrsi.benchmarks import (
     SpreadsheetBench,
     SpreadsheetBench2,
     SuperGPQA,
+    GPQA,
     SWEBench,
     SWEBenchPro,
     Tau2Benchmark,
@@ -93,6 +95,7 @@ _BENCHMARKS = {
     "aime": AIME,
     "bbeh": BBEH,
     "supergpqa": SuperGPQA,
+    "gpqa": GPQA,
     "twowiki_multihopqa": TwoWikiMultiHopQA,
     "travelplanner": TravelPlanner,
     "harvey_lab": HarveyLAB,
@@ -125,6 +128,7 @@ _ALGORITHMS = {
     "arbor": Arbor,
     "adas": ADAS,
     "darwinx": DarwinX,
+    "dgm": DGM,
     "evo_harness": EvoHarness,
     "meta_harness": MetaHarness,
     "modular_rsi": ModularRSI,
@@ -306,9 +310,10 @@ async def _prepare_target(config, *, snapshot=None):
     return target, benchmark
 
 
-async def _prepare(config):
+async def _prepare(config, *, algorithm_factory=None):
     """Initialize search, including its independent Worker and algorithm checks."""
-    algorithm_type = _lookup(_ALGORITHMS, config.algorithm.name, "algorithm")
+    if algorithm_factory is None:
+        algorithm_factory = _lookup(_ALGORITHMS, config.algorithm.name, "algorithm")
     worker_config = config.algorithm.worker
     if worker_config.type == "agent" and worker_config.name == "jiuwenswarm":
         raise ValueError("JiuwenSwarm is available as a Target only")
@@ -319,14 +324,18 @@ async def _prepare(config):
     )
     target, benchmark = await _prepare_target(config)
     worker = _make_agent(worker_type, worker_config, "algorithm.worker")
-    algorithm = algorithm_type(
+    algorithm = algorithm_factory(
         config.algorithm, target=target, worker=worker, benchmark=benchmark
     )
     return algorithm
 
 
 async def _run(config):
-    algorithm = await _prepare(config)
+    return await _run_prepared(config, await _prepare(config))
+
+
+async def _run_prepared(config, algorithm, *, emit_summary=True):
+    """Run and record an already prepared search with the standard final evaluation."""
     worker, benchmark = algorithm.worker, algorithm.benchmark
     resolved = copy.deepcopy(config)
     resolved.algorithm = algorithm.config
@@ -365,7 +374,7 @@ async def _run(config):
         )
         raise
     finally:
-        _finish_summary(run_dir)
+        _finish_summary(run_dir, emit=emit_summary)
     return run_dir, summary
 
 

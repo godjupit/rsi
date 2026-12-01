@@ -1,0 +1,44 @@
+# Match five Meta-Harness proposals on the same 300 dev / 300 test tasks.
+# Each diagnosis can read all of the selected parent's dev scores and full traces.
+# The fixed diagnosis Worker checks multiple failures before proposing one change.
+# From the repository root: .venv/bin/python scripts/run_dgm_hotpotqa.py
+run:
+  output_dir: ../../runs/dgm-hotpotqa-flash-low
+  seed: 42
+benchmark:
+  name: hotpotqa
+  split: auto
+  seed: 42
+  dataset:
+    source: RUC-NLPIR/FlashRSI
+    revision: 5976205472dde244a54652715aec9b3bcc721fc7
+    config: hotpotqa
+agent:
+  name: miniagent
+  llm:
+    model_name: DeepSeek-V4.1-Flash
+    base_url: https://token.matpool.com/v1
+    max_tokens: 32768
+    reasoning_effort: low
+    max_retries: 1
+  source_dir: .cache/hotpotqa-flash/official-seed
+  container_image: ca-rsi-runtime:local
+  timeout: 600
+  max_turns: 10
+algorithm:
+  name: dgm
+  seed: 42
+  max_steps: 5
+  max_evidence_chars: 30000
+  worker:
+    type: agent
+    name: miniagent
+    source_dir: .cache/hotpotqa-flash/official-seed
+    llm:
+      model_name: DeepSeek-V4.1-Flash
+      base_url: https://token.matpool.com/v1
+      max_tokens: 65536
+      reasoning_effort: high
+      max_retries: 1
+    timeout: 1200
+    max_turns: 100

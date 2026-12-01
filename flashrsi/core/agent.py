@@ -155,16 +155,21 @@ class Agent:
         """
         return await self._answer(prompt, None)
 
-    async def edit(self, working_dir: Path, prompt: str) -> str:
+    async def edit(
+        self, working_dir: Path, prompt: str, *, snapshot: Snapshot | None = None
+    ) -> str:
         """Edit that directory, and say what was done.
 
         The edit is the directory's new contents; the return value is this
         Agent's own account of it, which a caller may hold the edit to. Nothing
-        is committed here -- versioning the result belongs to the caller.
+        is committed here -- versioning the result belongs to the caller. A supplied
+        snapshot pins the editor's own harness for this call, as in rollout().
         """
-        return await self._answer(prompt, working_dir)
+        return await self._answer(prompt, working_dir, snapshot=snapshot)
 
-    async def _answer(self, prompt: str, working_dir: Path | None) -> str:
+    async def _answer(
+        self, prompt: str, working_dir: Path | None, *, snapshot: Snapshot | None = None
+    ) -> str:
         """The half ask and edit share: run, report failure, return the text.
 
         Whoever created this Agent may attach an observer, which is how the
@@ -176,10 +181,14 @@ class Agent:
         config = copy.deepcopy(self.config)
         config["_worker_system_prompt"] = instructions(editing=working_dir is not None)
         active = self._execution.get()
+        selected = active.snapshot if active is not None else self._snapshot
+        if snapshot is not None:
+            self._validate_snapshot(snapshot, baseline=selected)
+            selected = snapshot._with_scope(selected._scope)
         token = self._execution.set(
             _Execution(
-                active.snapshot if active is not None else self._snapshot,
-                active.files_dir if active is not None else None,
+                selected,
+                active.files_dir if active is not None and snapshot is None else None,
                 config,
             )
         )

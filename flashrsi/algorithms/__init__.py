@@ -9,6 +9,7 @@ from flashrsi.algorithms.adas import ADAS
 from flashrsi.algorithms.ahe import AHE
 from flashrsi.algorithms.arbor import Arbor
 from flashrsi.algorithms.darwinx import DarwinX
+from flashrsi.algorithms.dgm import DGM
 from flashrsi.algorithms.evo_harness import EvoHarness
 from flashrsi.algorithms.evoprompt import EvoPrompt
 from flashrsi.algorithms.gepa import GEPA
@@ -25,6 +26,7 @@ __all__ = [
     "AHE",
     "Arbor",
     "DarwinX",
+    "DGM",
     "EvoHarness",
     "EvoPrompt",
     "GEPA",
